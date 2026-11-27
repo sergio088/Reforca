@@ -205,7 +205,7 @@ app.post('/api/lessons', ...requireRole('student'), asyncRoute(async (req, res) 
   res.status(201).json({ lesson: { ...rows[0], meeting_url: meetingUrl } });
 }));
 
-app.get('/api/dashboard', ...requireAuth, asyncRoute(async (req, res) => {
+app.get('/api/dashboard', requireAuth, asyncRoute(async (req, res) => {
   if (req.user.role === 'admin') {
     const [pending, reports] = await Promise.all([
       pool.query(`SELECT u.id, u.name, u.email, p.subject, p.bio, p.hourly_rate, p.created_at FROM teacher_profiles p JOIN users u ON u.id = p.user_id WHERE p.status = 'pending' ORDER BY p.created_at`),
@@ -243,7 +243,7 @@ app.patch('/api/profile', ...requireRole('teacher'), asyncRoute(async (req, res)
   res.json({ profile: rows[0] });
 }));
 
-app.patch('/api/lessons/:id/action', ...requireAuth, asyncRoute(async (req, res) => {
+app.patch('/api/lessons/:id/action', requireAuth, asyncRoute(async (req, res) => {
   const id = Number(req.params.id);
   const { rows } = await pool.query('SELECT * FROM lessons WHERE id = $1', [id]);
   const lesson = rows[0];
