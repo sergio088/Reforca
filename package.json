@@ -5,7 +5,10 @@
   "description": "MVP demonstrativo do Reforça com Express e Neon Postgres",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "reset:demo": "node scripts/reset-demo.js",
+    "create:admin": "node scripts/create-admin.js"
   },
   "engines": {
     "node": ">=22"
@@ -16,6 +19,7 @@
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "express-session": "^1.18.2",
+    "multer": "^2.5.0",
     "pg": "^8.16.3"
   }
 }
