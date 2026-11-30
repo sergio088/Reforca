@@ -59,7 +59,7 @@ function initials(name = '') {
 
 function avatarHtml(id, name, hasAvatar, className, fallbackClass = className) {
   return hasAvatar
-    ? `<img class="${className}" src="/api/profile/avatar/${id}" alt="Foto de ${escapeHtml(name)}">`
+    ? `<img class="${className}" src="/api/profile/avatar/${id}" alt="Foto de ${escapeHtml(name)}" loading="lazy" decoding="async">`
     : `<div class="${fallbackClass}">${escapeHtml(initials(name))}</div>`;
 }
 
@@ -167,7 +167,7 @@ function renderTeachers(list) {
   const grid = $('#teacherGrid');
   grid.innerHTML = list.length ? list.map((teacher) => `
     <article class="teacher">
-      <div class="teacher-head">${avatarHtml(teacher.id, teacher.name, teacher.has_avatar)}
+      <div class="teacher-head">${avatarHtml(teacher.id, teacher.name, teacher.has_avatar, 'photo', 'photo')}
       <div><h3>${escapeHtml(teacher.name)}</h3><div class="subject">${escapeHtml(teacher.subject)} · ${escapeHtml(teacher.level)} · <span style="color:var(--green)">✓ Verificado</span></div>${teacher.headline ? `<div class="subject" style="margin-top:4px">${escapeHtml(teacher.headline)}</div>` : ''}</div>
       <div class="rating"><span>★</span> ${teacher.rating ? Number(teacher.rating).toFixed(1).replace('.', ',') : 'Novo'}</div></div>
       <p class="bio">${escapeHtml(teacher.bio || 'Professor disponível para aulas online.')}</p>
@@ -426,6 +426,16 @@ function adminDashboard(data) {
     <div class="admin-current">${escapeHtml(active)}</div><div id="adminTabContent">${content}</div>`;
 }
 
+function wrapAdminTables(root) {
+  $$('.admin-table', root).forEach((table) => {
+    if (table.parentElement?.classList.contains('table-scroll')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
+}
+
 async function openDashboard() {
   if (!user) return openAuth('login');
   try {
@@ -439,6 +449,7 @@ async function openDashboard() {
     $('#publicPage').hidden = true;
     $('#dashboardPage').hidden = false;
     $('#dashContent').innerHTML = user.role === 'teacher' ? teacherDashboard(data) : user.role === 'admin' ? adminDashboard(data) : studentDashboard(data);
+    wrapAdminTables($('#dashContent'));
     $('#backToSearch').onclick = showPublicPage;
     const profileForm = $('#profileForm');
     if (profileForm) profileForm.addEventListener('submit', saveProfile);
